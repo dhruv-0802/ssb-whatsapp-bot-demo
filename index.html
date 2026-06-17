@@ -8,14 +8,16 @@ body{margin:0;padding:40px 16px;background:#f1efe8;font-family:-apple-system,Bli
 .wa-shell{max-width:340px;width:100%;background:#ECE5DD;border-radius:18px;overflow:hidden;border:1px solid #d3d1c7;box-shadow:0 4px 16px rgba(0,0,0,0.08)}
 .wa-header{background:#075E54;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
 .wa-avatar{width:34px;height:34px;border-radius:50%;background:#fff;color:#075E54;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
-.wa-body{height:460px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
+.wa-body{height:500px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px;display:flex;flex-direction:column;gap:6px}
 .wa-bubble-bot{align-self:flex-start;background:#fff;color:#111;border-radius:8px;padding:8px 10px;max-width:78%;font-size:13px;line-height:1.5;box-shadow:0 1px 0 rgba(0,0,0,0.05)}
 .wa-bubble-user{align-self:flex-end;background:#DCF8C6;color:#111;border-radius:8px;padding:8px 10px;max-width:78%;font-size:13px;line-height:1.5}
+.wa-link{color:#075E54;text-decoration:underline}
 .wa-file{display:flex;align-items:center;gap:10px}
 .wa-file-icon{width:32px;height:32px;border-radius:6px;background:#D85A30;color:#fff;font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .wa-opt-btn{background:#fff;border:1px solid #b9d9d2;color:#075E54;border-radius:8px;padding:8px 12px;font-size:13px;text-align:left;cursor:pointer;width:100%}
 .wa-opt-btn:hover{background:#f0faf7}
 .wa-opt-btn.back{color:#5f5e5a;border-color:#ddd}
+.wa-opt-btn.skip{color:#075E54;border-color:#b9d9d2;font-style:italic}
 .wa-list-row{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:none;border-bottom:1px solid #e3e3e3;padding:10px 12px;font-size:13px;color:#111;text-align:left;cursor:pointer}
 .wa-list-row:last-child{border-bottom:none}
 .wa-list-row:hover{background:#f7f7f7}
@@ -36,105 +38,379 @@ body{margin:0;padding:40px 16px;background:#f1efe8;font-family:-apple-system,Bli
 <div id="wa-controls"></div>
 </div>
 <script>
-const FLOW = {
-lang:{bot:"Welcome to SSB Hospital\nPlease select your language:",type:"buttons",options:[["English","branch","en"],["हिंदी","branch","hi"]]},
-branch:{bot:{en:"Which branch would you like to connect with?",hi:"आप किस ब्रांच से जुड़ना चाहेंगे?"},type:"buttons",options:[[{en:"SSB Faridabad",hi:"SSB फरीदाबाद"},"menu"],[{en:"SSB Delhi",hi:"SSB दिल्ली"},"menu"]]},
-menu:{bot:{en:"How can we help you today?",hi:"हम आपकी कैसे मदद कर सकते हैं?"},type:"buttons",options:[[{en:"Book Appointment",hi:"अपॉइंटमेंट बुक करें"},"dept"],[{en:"Request Callback",hi:"कॉलबैक का अनुरोध करें"},"cb_name"],[{en:"Share Reports/Query",hi:"रिपोर्ट/प्रश्न साझा करें"},"reports"]]},
-dept:{bot:{en:"Please select the department you'd like to consult:",hi:"कृपया वह विभाग चुनें जिससे आप सलाह लेना चाहते हैं:"},type:"list",options:[[{en:"Cardiology",hi:"कार्डियोलॉजी"},"doctor"],[{en:"Physiotherapy",hi:"फिजियोथेरेपी"},"doctor"],[{en:"Dermatology",hi:"डर्मेटोलॉजी"},"doctor"],[{en:"Orthopedics",hi:"ऑर्थोपेडिक्स"},"doctor"],[{en:"Not sure - describe my problem",hi:"पता नहीं - मेरी समस्या बताएं"},"describe"]]},
-describe:{bot:{en:"No problem - please briefly describe your problem.",hi:"कोई बात नहीं - कृपया अपनी समस्या संक्षेप में बताएं।"},type:"input",placeholder:{en:"Type your concern...",hi:"अपनी समस्या लिखें..."},next:"bk_name"},
-doctor:{bot:{en:"Please choose a doctor:",hi:"कृपया डॉक्टर चुनें:"},type:"list",options:[["Dr. Mehta","bk_name"],["Dr. Singh","bk_name"],["Dr. Rao","bk_name"],[{en:"Not sure - any available doctor",hi:"पता नहीं - कोई भी उपलब्ध डॉक्टर"},"bk_name"]]},
-bk_name:{bot:{en:"What's the patient's full name?",hi:"मरीज़ का पूरा नाम क्या है?"},type:"input",placeholder:{en:"Full name",hi:"पूरा नाम"},next:"bk_age"},
-bk_age:{bot:{en:"What's the patient's age?",hi:"मरीज़ की उम्र क्या है?"},type:"input",placeholder:{en:"Age",hi:"उम्र"},next:"bk_gender"},
-bk_gender:{bot:{en:"Please select gender:",hi:"कृपया लिंग चुनें:"},type:"buttons",afterInput:true,options:[[{en:"Male",hi:"पुरुष"},"bk_phone"],[{en:"Female",hi:"महिला"},"bk_phone"],[{en:"Other",hi:"अन्य"},"bk_phone"]]},
-bk_phone:{bot:{en:"What's the patient's phone number?",hi:"मरीज़ का फ़ोन नंबर क्या है?"},type:"input",placeholder:{en:"Phone number",hi:"फ़ोन नंबर"},next:"bk_date"},
-bk_date:{bot:{en:"What date would you prefer for the appointment? (e.g. 24 Jun)",hi:"आप किस तारीख को अपॉइंटमेंट चाहेंगे? (उदा. 24 जून)"},type:"input",placeholder:{en:"Enter preferred date",hi:"तारीख दर्ज करें"},next:"bk_time"},
-bk_time:{bot:{en:"What time works best for you?",hi:"कौन सा समय आपके लिए उपयुक्त रहेगा?"},type:"buttons",afterInput:true,options:[[{en:"Morning (9 AM - 12 PM)",hi:"सुबह (9 - 12 बजे)"},"bk_confirm"],[{en:"Afternoon (12 PM - 3 PM)",hi:"दोपहर (12 - 3 बजे)"},"bk_confirm"],[{en:"Evening (3 PM - 6 PM)",hi:"शाम (3 - 6 बजे)"},"bk_confirm"]]},
-bk_confirm:{bot:{en:"Thank you for the details. Our team will get in touch with you shortly.\n\nIn case of emergency, call our helpline: 1800-XXX-XXXX",hi:"विवरण के लिए धन्यवाद। हमारी टीम शीघ्र ही आपसे संपर्क करेगी।\n\nआपातकाल की स्थिति में, हमारी हेल्पलाइन पर कॉल करें: 1800-XXX-XXXX"},type:"end"},
-cb_name:{bot:{en:"What's the patient's full name?",hi:"मरीज़ का पूरा नाम क्या है?"},type:"input",placeholder:{en:"Full name",hi:"पूरा नाम"},next:"cb_age"},
-cb_age:{bot:{en:"What's the patient's age?",hi:"मरीज़ की उम्र क्या है?"},type:"input",placeholder:{en:"Age",hi:"उम्र"},next:"cb_gender"},
-cb_gender:{bot:{en:"Please select gender:",hi:"कृपया लिंग चुनें:"},type:"buttons",afterInput:true,options:[[{en:"Male",hi:"पुरुष"},"cb_phone"],[{en:"Female",hi:"महिला"},"cb_phone"],[{en:"Other",hi:"अन्य"},"cb_phone"]]},
-cb_phone:{bot:{en:"What's the patient's phone number?",hi:"मरीज़ का फ़ोन नंबर क्या है?"},type:"input",placeholder:{en:"Phone number",hi:"फ़ोन नंबर"},next:"cb_reason"},
-cb_reason:{bot:{en:"What's the reason for your callback request?",hi:"कृपया कॉलबैक का कारण बताएं:"},type:"list",afterInput:true,options:[[{en:"General inquiry",hi:"सामान्य जानकारी"},"cb_confirm"],[{en:"Appointment rescheduling",hi:"अपॉइंटमेंट रीशेड्यूल"},"cb_confirm"],[{en:"Billing question",hi:"बिलिंग प्रश्न"},"cb_confirm"],[{en:"Test/report query",hi:"टेस्ट/रिपोर्ट प्रश्न"},"cb_confirm"]]},
-cb_confirm:{bot:{en:"Thank you for the details. Our team will get in touch with you shortly.\n\nIn case of emergency, call our helpline: 1800-XXX-XXXX",hi:"विवरण के लिए धन्यवाद। हमारी टीम शीघ्र ही आपसे संपर्क करेगी।\n\nआपातकाल की स्थिति में, हमारी हेल्पलाइन पर कॉल करें: 1800-XXX-XXXX"},type:"end"},
-reports:{bot:{en:"You can upload your reports (PDF/image) or type your query below.",hi:"आप अपनी रिपोर्ट (PDF/इमेज) अपलोड कर सकते हैं या नीचे अपना प्रश्न लिख सकते हैं।"},type:"upload",placeholder:{en:"Type your query...",hi:"अपना प्रश्न लिखें..."},next:"reports_review"},
-reports_review:{bot:{en:"Thank you, our medical team will review this and get back to you shortly.",hi:"धन्यवाद, हमारी मेडिकल टीम इसकी समीक्षा करेगी और शीघ्र ही आपसे संपर्क करेगी।"},type:"buttons",afterInput:true,options:[[{en:"Book Appointment Now",hi:"अभी अपॉइंटमेंट बुक करें"},"dept"],[{en:"Back to Main Menu",hi:"मुख्य मेनू पर वापस जाएं"},"menu"]]}
+// Departments — sourced from ssbhealthcare.com
+const DEPTS = [
+  {en:"Cardiology",                                       hi:"कार्डियोलॉजी"},
+  {en:"Cardiothoracic & Vascular Surgery",                hi:"कार्डियोथोरेसिक एवं वेस्कुलर सर्जरी"},
+  {en:"Thoracic Surgery",                                 hi:"थोरेसिक सर्जरी"},
+  {en:"Neurology",                                        hi:"न्यूरोलॉजी"},
+  {en:"Neuro & Spine Surgery",                            hi:"न्यूरो एवं स्पाइन सर्जरी"},
+  {en:"Orthopaedics, Joint Replacement & Sports Medicine",hi:"ऑर्थोपेडिक्स एवं जॉइंट रिप्लेसमेंट"},
+  {en:"General Laparoscopic & Bariatric Surgery",         hi:"लेप्रोस्कोपिक एवं बेरियाट्रिक सर्जरी"},
+  {en:"Obstetrics & Gynecology",                          hi:"स्त्री रोग एवं प्रसूति"},
+  {en:"Paediatrics, Neonatology & Paediatric Surgery",    hi:"बाल रोग एवं नियोनेटोलॉजी"},
+  {en:"Psychiatry",                                       hi:"मनोचिकित्सा"},
+  {en:"Gastroenterology & Hepatology",                    hi:"गैस्ट्रोएंटरोलॉजी एवं हेपेटोलॉजी"},
+  {en:"Nephrology & Dialysis",                            hi:"नेफ्रोलॉजी एवं डायलिसिस"},
+  {en:"Urology & Kidney Transplant",                      hi:"यूरोलॉजी एवं किडनी ट्रांसप्लांट"},
+  {en:"Critical Care Medicine",                           hi:"क्रिटिकल केयर मेडिसिन"},
+  {en:"Oncology",                                         hi:"ऑन्कोलॉजी"},
+  {en:"Anaesthesia",                                      hi:"एनेस्थीसिया"},
+  {en:"Ophthalmology",                                    hi:"नेत्र रोग"},
+  {en:"Dentistry",                                        hi:"दंत चिकित्सा"},
+  {en:"Pulmonology, Allergy & Sleep Medicine",            hi:"पल्मोनोलॉजी एवं एलर्जी"},
+  {en:"Plastic Surgery, Cosmetology & Dermatology",       hi:"प्लास्टिक सर्जरी एवं डर्मेटोलॉजी"},
+  {en:"Pain Management",                                  hi:"दर्द प्रबंधन"},
+  {en:"Radiology",                                        hi:"रेडियोलॉजी"},
+  {en:"Internal Medicine & Diabetology",                  hi:"इंटरनल मेडिसिन एवं डायबेटोलॉजी"},
+  {en:"ENT",                                              hi:"ईएनटी"},
+  {en:"Physiotherapy",                                    hi:"फिजियोथेरेपी"},
+  {en:"Nutrition & Dietetics",                            hi:"पोषण एवं आहार विज्ञान"},
+  {en:"Lab & Blood Bank",                                 hi:"लैब एवं ब्लड बैंक"}
+];
+
+// Doctors indexed by DEPTS position — sourced from ssbhealthcare.com/our-team
+const DOCTORS = {
+  0:  ["Dr. S.S Bansal","Dr. Siddhant Bansal","Dr. Divya Goel","Dr. Manoj Aggarwal","Dr. Mohit Gupta","Dr. Prashant Kakkar","Dr. Raghav Kapoor"],
+  1:  ["Dr. Abhijit Tayade","Dr. Kamal Aggarwal","Dr. Partha Pratim Bose","Dr. Shaunak Dutta"],
+  2:  ["Dr. Rakesh Dutta Parashar","Dr. Yoel Dewa Paljor"],
+  3:  ["Dr. Abhinav Narwariya","Dr. Gaurav Kesri","Dr. Megha Varshney","Dr. Rohit Mukherjee"],
+  4:  ["Dr. Vidyasagar Chaturvedi"],
+  5:  ["Dr. Ajay Beliya","Dr. Haripal","Dr. Shailendra Pratap Singh"],
+  6:  ["Dr. (Brig.) Sanjay Kumar Gupta","Dr. Lalit Mohan Parashar","Dr. (Brig.) S.S Sidhu"],
+  7:  ["Dr. Debashree Dutta","Dr. Pallavi Purwar","Dr. Sachdeep Kaur","Dr. Seema Bansal","Dr. Vidushi Kothari Bansal"],
+  8:  ["Dr. Anoop Kumar Bangroo","Dr. Pankaj Ingole"],
+  9:  ["Dr. Silky Gera"],
+  10: ["Dr. Anjali Jain","Dr. Neelam Aggarwal"],
+  11: ["Dr. Ankur Mittal","Dr. Parveen Kumar","Dr. Surendra Kumar Meena"],
+  12: ["Dr. Ankit Chawla","Dr. Ishtkhar Ahmed","Dr. Nishant Sharma","Dr. Pulkit Gulati","Dr. Yogesh Didwania"],
+  13: ["Dr. Debojyoti Sarkar","Dr. Rushil Puri"],
+  14: ["Dr. Anshul Mittal","Dr. Prem Kumar","Dr. Sohini Halder"],
+  15: [],
+  16: [],
+  17: ["Dr. Baibhav Kumar","Dr. Nitesh Chauhan"],
+  18: ["Dr. Deepak Kumar Jain","Dr. Sandeep Babbar"],
+  19: ["Dr. Deepanshu Sharma","Dr. Surabhi Sharma"],
+  20: ["Dr. Tariq"],
+  21: ["Dr. Davinder Singh Kumar","Dr. Tarun Goswani"],
+  22: ["Dr. Akshita Bansal","Dr. Deepti Goyal","Dr. Neeraj Sharma","Dr. Priya Gautam","Dr. Sugandha Bansal"],
+  23: ["Dr. Ansul Goyal","Dr. Mohd Kamran Siddiqui","Dr. Ravi Shanker"],
+  24: ["Dr. Mayuk Singhal"],
+  25: ["Dt. Kiran","Dt. Yamini Attri"],
+  26: []
 };
+
+function deptListText(lang){
+  return DEPTS.map((d,i)=>`${i+1}. ${lang==="hi"?d.hi:d.en}`).join("\n");
+}
+
+function getDeptIndex(input){
+  const n=parseInt(input);
+  if(!isNaN(n)&&n>=1&&n<=DEPTS.length) return n-1;
+  const low=(input||"").toLowerCase();
+  const idx=DEPTS.findIndex(d=>d.en.toLowerCase().includes(low)||d.hi.includes(input||""));
+  return idx>=0?idx:-1;
+}
+
+const FLOW = {
+lang:{
+  bot:"Welcome to SSB Hospital\nPlease select your language:",
+  type:"buttons",
+  options:[["English","branch","en"],["हिंदी","branch","hi"]]
+},
+branch:{
+  bot:{en:"Which branch would you like to connect with?",hi:"आप किस ब्रांच से जुड़ना चाहेंगे?"},
+  type:"buttons",
+  options:[[{en:"SSB Faridabad",hi:"SSB फरीदाबाद"},"menu"],[{en:"SSB Delhi",hi:"SSB दिल्ली"},"menu"]]
+},
+menu:{
+  bot:{en:"How can we help you today?",hi:"हम आपकी कैसे मदद कर सकते हैं?"},
+  type:"list",
+  options:[
+    [{en:"Book Appointment",hi:"अपॉइंटमेंट बुक करें"},"dept"],
+    [{en:"Request Callback",hi:"कॉलबैक का अनुरोध करें"},"cb_name"],
+    [{en:"Share Reports / Query",hi:"रिपोर्ट/प्रश्न साझा करें"},"reports_dept"]
+  ]
+},
+
+// ── Book Appointment ──────────────────────────────────────────
+dept:{
+  bot:{
+    en:()=>`Which speciality would you like to book for? Type a number or name.\n\n${deptListText("en")}\n\n_(Tap Skip if you're not sure)_`,
+    hi:()=>`आप किस विशेषज्ञता के लिए अपॉइंटमेंट बुक करना चाहते हैं? नंबर या नाम लिखें।\n\n${deptListText("hi")}\n\n_(पता नहीं तो Skip करें)_`
+  },
+  type:"inputskip",
+  placeholder:{en:"Type number or speciality name",hi:"नंबर या विशेषज्ञता का नाम लिखें"},
+  next:"doctor",
+  skipNext:"describe"
+},
+describe:{
+  bot:{en:"No problem — please briefly describe your concern.",hi:"कोई बात नहीं — कृपया अपनी समस्या संक्षेप में बताएं।"},
+  type:"input",
+  placeholder:{en:"Type your concern...",hi:"अपनी समस्या लिखें..."},
+  next:"bk_name"
+},
+doctor:{
+  bot:{
+    en:(sel)=>{
+      const idx=getDeptIndex(sel);
+      const name=idx>=0?DEPTS[idx].en:sel;
+      const docs=idx>=0?DOCTORS[idx]:null;
+      if(!docs||docs.length===0) return `For *${name}*, please contact us to check availability:\n📞 +91 954 011 4114\n\nType a doctor name or tap Skip to continue.`;
+      return `Doctors in *${name}*:\n\n${docs.map((d,i)=>`${i+1}. ${d}`).join("\n")}\n\nType a number or name, or tap Skip for any available doctor.`;
+    },
+    hi:(sel)=>{
+      const idx=getDeptIndex(sel);
+      const name=idx>=0?DEPTS[idx].hi:sel;
+      const docs=idx>=0?DOCTORS[idx]:null;
+      if(!docs||docs.length===0) return `*${name}* के लिए उपलब्धता जानने के लिए संपर्क करें:\n📞 +91 954 011 4114\n\nडॉक्टर का नाम लिखें या Skip करें।`;
+      return `*${name}* में डॉक्टर:\n\n${docs.map((d,i)=>`${i+1}. ${d}`).join("\n")}\n\nनंबर या नाम लिखें, या किसी भी उपलब्ध डॉक्टर के लिए Skip करें।`;
+    }
+  },
+  type:"inputskip",
+  placeholder:{en:"Type number or doctor name",hi:"नंबर या डॉक्टर का नाम लिखें"},
+  next:"bk_name",
+  skipNext:"bk_name"
+},
+bk_name:{
+  bot:{en:"What's the patient's full name?",hi:"मरीज़ का पूरा नाम क्या है?"},
+  type:"input",
+  placeholder:{en:"Full name",hi:"पूरा नाम"},
+  next:"bk_age"
+},
+bk_age:{
+  bot:{en:"What's the patient's age?",hi:"मरीज़ की उम्र क्या है?"},
+  type:"input",
+  placeholder:{en:"Age",hi:"उम्र"},
+  next:"bk_gender"
+},
+bk_gender:{
+  bot:{en:"Please select gender:",hi:"कृपया लिंग चुनें:"},
+  type:"buttons",
+  options:[
+    [{en:"Male",hi:"पुरुष"},"bk_date"],
+    [{en:"Female",hi:"महिला"},"bk_date"],
+    [{en:"Other",hi:"अन्य"},"bk_date"]
+  ]
+},
+bk_date:{
+  bot:{en:"What date would you prefer for the appointment?\n(e.g. 24 Jun)",hi:"आप किस तारीख को अपॉइंटमेंट चाहेंगे?\n(उदा. 24 जून)"},
+  type:"input",
+  placeholder:{en:"Enter preferred date",hi:"तारीख दर्ज करें"},
+  next:"bk_time"
+},
+bk_time:{
+  bot:{en:"What time works best for you?",hi:"कौन सा समय आपके लिए उपयुक्त रहेगा?"},
+  type:"buttons",
+  afterInput:true,
+  options:[
+    [{en:"Morning (9 AM – 12 PM)",hi:"सुबह (9 – 12 बजे)"},"bk_confirm"],
+    [{en:"Afternoon (12 PM – 3 PM)",hi:"दोपहर (12 – 3 बजे)"},"bk_confirm"],
+    [{en:"Evening (3 PM – 6 PM)",hi:"शाम (3 – 6 बजे)"},"bk_confirm"]
+  ]
+},
+bk_confirm:{
+  bot:{
+    en:"Thank you! Our team will get back to you shortly.\n\nFor emergency, call: 1800-XXX-XXXX\n\nTo confirm your slot and pay online, book on:\n🔗 ssbhealthcare.com/book-appointment",
+    hi:"धन्यवाद! हमारी टीम शीघ्र ही आपसे संपर्क करेगी।\n\nआपातकाल में कॉल करें: 1800-XXX-XXXX\n\nस्लॉट कन्फर्म करने और ऑनलाइन भुगतान के लिए बुक करें:\n🔗 ssbhealthcare.com/book-appointment"
+  },
+  type:"end"
+},
+
+// ── Request Callback ──────────────────────────────────────────
+cb_name:{
+  bot:{en:"What's the patient's full name?",hi:"मरीज़ का पूरा नाम क्या है?"},
+  type:"input",
+  placeholder:{en:"Full name",hi:"पूरा नाम"},
+  next:"cb_age"
+},
+cb_age:{
+  bot:{en:"What's the patient's age?",hi:"मरीज़ की उम्र क्या है?"},
+  type:"input",
+  placeholder:{en:"Age",hi:"उम्र"},
+  next:"cb_gender"
+},
+cb_gender:{
+  bot:{en:"Please select gender:",hi:"कृपया लिंग चुनें:"},
+  type:"buttons",
+  afterInput:true,
+  options:[
+    [{en:"Male",hi:"पुरुष"},"cb_reason"],
+    [{en:"Female",hi:"महिला"},"cb_reason"],
+    [{en:"Other",hi:"अन्य"},"cb_reason"]
+  ]
+},
+cb_reason:{
+  bot:{en:"What's the reason for your callback request?",hi:"कृपया कॉलबैक का कारण बताएं:"},
+  type:"list",
+  afterInput:true,
+  options:[
+    [{en:"General inquiry",hi:"सामान्य जानकारी"},"cb_confirm"],
+    [{en:"Appointment rescheduling",hi:"अपॉइंटमेंट रीशेड्यूल"},"cb_confirm"],
+    [{en:"Billing question",hi:"बिलिंग प्रश्न"},"cb_confirm"],
+    [{en:"Test / report query",hi:"टेस्ट/रिपोर्ट प्रश्न"},"cb_confirm"]
+  ]
+},
+cb_confirm:{
+  bot:{
+    en:"Thank you! Our team will get back to you shortly.\n\nFor emergency, call: 1800-XXX-XXXX",
+    hi:"धन्यवाद! हमारी टीम शीघ्र ही आपसे संपर्क करेगी।\n\nआपातकाल में कॉल करें: 1800-XXX-XXXX"
+  },
+  type:"end"
+},
+
+// ── Share Reports / Query ─────────────────────────────────────
+reports_dept:{
+  bot:{
+    en:()=>`Which speciality is this related to? Type a number or name.\n\n${deptListText("en")}\n\n_(Tap Skip to continue without selecting)_`,
+    hi:()=>`यह किस विशेषज्ञता से संबंधित है? नंबर या नाम लिखें।\n\n${deptListText("hi")}\n\n_(बिना चुने जारी रखने के लिए Skip करें)_`
+  },
+  type:"inputskip",
+  placeholder:{en:"Type number or speciality name",hi:"नंबर या विशेषज्ञता का नाम लिखें"},
+  next:"reports",
+  skipNext:"reports"
+},
+reports:{
+  bot:{en:"Please upload your report (PDF/image) or type your query below.",hi:"कृपया अपनी रिपोर्ट (PDF/इमेज) अपलोड करें या नीचे अपना प्रश्न लिखें।"},
+  type:"upload",
+  placeholder:{en:"Type your query...",hi:"अपना प्रश्न लिखें..."},
+  next:"reports_review"
+},
+reports_review:{
+  bot:{en:"Thank you! Our team will review and get back to you shortly.\n\nFor emergency, call: 1800-XXX-XXXX",hi:"धन्यवाद! हमारी टीम समीक्षा करके शीघ्र ही आपसे संपर्क करेगी।\n\nआपातकाल में कॉल करें: 1800-XXX-XXXX"},
+  type:"buttons",
+  afterInput:true,
+  options:[
+    [{en:"Book Appointment Now",hi:"अभी अपॉइंटमेंट बुक करें"},"dept"],
+    [{en:"Back to Main Menu",hi:"मुख्य मेनू पर वापस जाएं"},"menu"]
+  ]
+}
+};
+
 let log = [];
 let step = "lang";
 let history = [];
 let uiLang = "en";
+let lastDeptSel = "";
+
 function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
-function fmt(s){return esc(s).replace(/\n/g,"<br>");}
-function t(x){return (typeof x==="string")?x:x[uiLang];}
+function fmt(s){return esc(s).replace(/\n/g,"<br>").replace(/\*(.*?)\*/g,"<strong>$1</strong>").replace(/_(.*?)_/g,"<em>$1</em>");}
+function t(x){
+  if(typeof x==="function") return x(lastDeptSel);
+  if(typeof x==="string") return x;
+  const v = x[uiLang];
+  if(typeof v==="function") return v(lastDeptSel);
+  return v;
+}
 function backLabel(){return uiLang==="hi"?"← पीछे":"← Back";}
 function startOverLabel(){return uiLang==="hi"?"फिर से शुरू करें":"Start over";}
+function skipLabel(){return uiLang==="hi"?"छोड़ें (Skip)":"Skip";}
+
 function enter(){log.push({who:"bot",text:t(FLOW[step].bot)});}
 enter();
+
 function render(){
-const body=document.getElementById("wa-body");
-body.innerHTML = log.map(m=> m.file ? `<div class="wa-bubble-user wa-file"><span class="wa-file-icon">PDF</span><div><div style="font-weight:600">${esc(m.text)}</div><div style="font-size:11px;color:#5f5e5a">184 KB</div></div></div>` : `<div class="${m.who==='bot'?'wa-bubble-bot':'wa-bubble-user'}">${fmt(m.text)}</div>`).join("");
-body.scrollTop = body.scrollHeight;
-const controls=document.getElementById("wa-controls");
-const cur=FLOW[step];
-const hasBack = history.length>0;
-if(cur.type==="buttons"){
-let rows = cur.options.map((o,i)=>`<button class="wa-opt-btn" onclick="choose(${i})">${esc(t(o[0]))}</button>`);
-if(hasBack && !cur.afterInput) rows.push(`<button class="wa-opt-btn back" onclick="goBack()">${esc(backLabel())}</button>`);
-if(cur.afterInput) rows.push(`<button class="wa-opt-btn back" onclick="restart()">${esc(startOverLabel())}</button>`);
-controls.innerHTML = `<div style="padding:8px;display:flex;flex-direction:column;gap:6px;background:#F0F0F0">${rows.join("")}</div>`;
-}else if(cur.type==="list"){
-let rows = cur.options.map((o,i)=>`<button class="wa-list-row" onclick="choose(${i})"><span class="wa-list-num">${i+1}</span>${esc(t(o[0]))}</button>`);
-if(hasBack && !cur.afterInput) rows.push(`<button class="wa-list-row back" onclick="goBack()">${esc(backLabel())}</button>`);
-if(cur.afterInput) rows.push(`<button class="wa-list-row back" onclick="restart()">${esc(startOverLabel())}</button>`);
-controls.innerHTML = `<div style="background:#F0F0F0;padding:8px"><div style="background:#fff;border-radius:8px;overflow:hidden;border:1px solid #ddd">${rows.join("")}</div></div>`;
-}else if(cur.type==="input"){
-controls.innerHTML = `<div style="padding:0 8px 8px;background:#F0F0F0"><div class="wa-inputrow" style="padding:8px 0"><input id="wa-input" placeholder="${esc(t(cur.placeholder))}" /><button onclick="submitInput()" aria-label="Send">&#10148;</button></div></div>`;
-document.getElementById("wa-input").addEventListener("keydown",e=>{if(e.key==="Enter")submitInput();});
-}else if(cur.type==="upload"){
-controls.innerHTML = `<div style="padding:0 8px 8px;background:#F0F0F0"><button class="wa-opt-btn" onclick="uploadFile()" style="margin-bottom:6px;display:flex;align-items:center;gap:8px"><i class="ti ti-paperclip" aria-hidden="true" style="font-size:15px"></i>${esc(uiLang==="hi"?"रिपोर्ट अपलोड करें (PDF)":"Upload report (PDF)")}</button><div class="wa-inputrow" style="padding:8px 0"><input id="wa-input" placeholder="${esc(t(cur.placeholder))}" /><button onclick="submitInput()" aria-label="Send">&#10148;</button></div></div>`;
-document.getElementById("wa-input").addEventListener("keydown",e=>{if(e.key==="Enter")submitInput();});
-}else{
-controls.innerHTML = `<div style="padding:8px;background:#F0F0F0"><button class="wa-opt-btn" onclick="restart()">${uiLang==="hi"?"फिर से शुरू करें":"Start over"}</button></div>`;
+  const body=document.getElementById("wa-body");
+  body.innerHTML = log.map(m=>
+    m.file
+      ? `<div class="wa-bubble-user wa-file"><span class="wa-file-icon">PDF</span><div><div style="font-weight:600">${esc(m.text)}</div><div style="font-size:11px;color:#5f5e5a">184 KB</div></div></div>`
+      : `<div class="${m.who==='bot'?'wa-bubble-bot':'wa-bubble-user'}">${fmt(m.text)}</div>`
+  ).join("");
+  body.scrollTop = body.scrollHeight;
+
+  const controls=document.getElementById("wa-controls");
+  const cur=FLOW[step];
+  const hasBack = history.length>0;
+
+  if(cur.type==="buttons"){
+    let rows = cur.options.map((o,i)=>`<button class="wa-opt-btn" onclick="choose(${i})">${esc(t(o[0]))}</button>`);
+    if(hasBack && !cur.afterInput) rows.push(`<button class="wa-opt-btn back" onclick="goBack()">${esc(backLabel())}</button>`);
+    if(cur.afterInput) rows.push(`<button class="wa-opt-btn back" onclick="restart()">${esc(startOverLabel())}</button>`);
+    controls.innerHTML = `<div style="padding:8px;display:flex;flex-direction:column;gap:6px;background:#F0F0F0">${rows.join("")}</div>`;
+
+  }else if(cur.type==="list"){
+    let rows = cur.options.map((o,i)=>`<button class="wa-list-row" onclick="choose(${i})"><span class="wa-list-num">${i+1}</span>${esc(t(o[0]))}</button>`);
+    if(hasBack && !cur.afterInput) rows.push(`<button class="wa-list-row back" onclick="goBack()">${esc(backLabel())}</button>`);
+    if(cur.afterInput) rows.push(`<button class="wa-list-row back" onclick="restart()">${esc(startOverLabel())}</button>`);
+    controls.innerHTML = `<div style="background:#F0F0F0;padding:8px"><div style="background:#fff;border-radius:8px;overflow:hidden;border:1px solid #ddd">${rows.join("")}</div></div>`;
+
+  }else if(cur.type==="input"){
+    controls.innerHTML = `<div style="padding:0 8px 8px;background:#F0F0F0"><div class="wa-inputrow" style="padding:8px 0"><input id="wa-input" placeholder="${esc(t(cur.placeholder))}" /><button onclick="submitInput()" aria-label="Send">&#10148;</button></div></div>`;
+    document.getElementById("wa-input").addEventListener("keydown",e=>{if(e.key==="Enter")submitInput();});
+
+  }else if(cur.type==="inputskip"){
+    controls.innerHTML = `<div style="padding:8px;background:#F0F0F0;display:flex;flex-direction:column;gap:6px"><div class="wa-inputrow" style="padding:0"><input id="wa-input" placeholder="${esc(t(cur.placeholder))}" /><button onclick="submitInput()" aria-label="Send">&#10148;</button></div><button class="wa-opt-btn skip" onclick="skipStep()">${esc(skipLabel())}</button>${hasBack?`<button class="wa-opt-btn back" onclick="goBack()">${esc(backLabel())}</button>`:""}</div>`;
+    document.getElementById("wa-input").addEventListener("keydown",e=>{if(e.key==="Enter")submitInput();});
+
+  }else if(cur.type==="upload"){
+    controls.innerHTML = `<div style="padding:0 8px 8px;background:#F0F0F0"><button class="wa-opt-btn" onclick="uploadFile()" style="margin:8px 0 6px;display:flex;align-items:center;gap:8px">📎 ${esc(uiLang==="hi"?"रिपोर्ट अपलोड करें (PDF)":"Upload report (PDF)")}</button><div class="wa-inputrow" style="padding:0 0 8px"><input id="wa-input" placeholder="${esc(t(cur.placeholder))}" /><button onclick="submitInput()" aria-label="Send">&#10148;</button></div></div>`;
+    document.getElementById("wa-input").addEventListener("keydown",e=>{if(e.key==="Enter")submitInput();});
+
+  }else{
+    controls.innerHTML = `<div style="padding:8px;background:#F0F0F0"><button class="wa-opt-btn" onclick="restart()">${uiLang==="hi"?"फिर से शुरू करें":"Start over"}</button></div>`;
+  }
 }
-}
+
 function choose(i){
-const o=FLOW[step].options[i];
-log.push({who:"user",text:t(o[0])});
-if(o[2]) uiLang = o[2];
-history.push(step);
-step=o[1];
-enter();
-render();
+  const o=FLOW[step].options[i];
+  const logLen=log.length;
+  log.push({who:"user",text:t(o[0])});
+  if(o[2]) uiLang = o[2];
+  history.push({step,logLen});
+  step=o[1];
+  enter();
+  render();
 }
+
 function submitInput(){
-const el=document.getElementById("wa-input");
-const val=el.value.trim()||"...";
-log.push({who:"user",text:val});
-history.push(step);
-step=FLOW[step].next;
-enter();
-render();
+  const el=document.getElementById("wa-input");
+  const val=el.value.trim()||"...";
+  const logLen=log.length;
+  log.push({who:"user",text:val});
+  if(step==="dept") lastDeptSel = val;
+  history.push({step,logLen});
+  step=FLOW[step].next;
+  enter();
+  render();
 }
+
+function skipStep(){
+  const cur=FLOW[step];
+  const logLen=log.length;
+  log.push({who:"user",text:skipLabel()});
+  history.push({step,logLen});
+  step=cur.skipNext||"menu";
+  enter();
+  render();
+}
+
 function uploadFile(){
-log.push({who:"user",file:true,text:"lab_report.pdf"});
-history.push(step);
-step=FLOW[step].next;
-enter();
-render();
+  const logLen=log.length;
+  log.push({who:"user",file:true,text:"lab_report.pdf"});
+  history.push({step,logLen});
+  step=FLOW[step].next;
+  enter();
+  render();
 }
+
 function goBack(){
-if(!history.length)return;
-step=history.pop();
-render();
+  if(!history.length)return;
+  const h=history.pop();
+  step=h.step;
+  log.length=h.logLen;
+  render();
 }
+
 function restart(){
-log=[];
-step="lang";
-history=[];
-uiLang="en";
-enter();
-render();
+  log=[];
+  step="lang";
+  history=[];
+  uiLang="en";
+  lastDeptSel="";
+  enter();
+  render();
 }
+
 render();
 </script>
 </body>
